@@ -1,0 +1,561 @@
+import {
+  UserProfile,
+  Doctor,
+  EmergencyContact,
+  Medicine,
+  Supplement,
+  StockTransaction,
+  MedicationLog,
+  MediBoxDevice,
+  DeviceEvent,
+  NotificationItem,
+} from '../types';
+
+export const DEMO_USER: UserProfile = {
+  id: 'usr_demo_001',
+  role: 'patient',
+  name: 'Alex Johnson',
+  email: 'alex.j@example.com',
+  phone: '+1 (555) 234-8901',
+  date_of_birth: '1988-06-14',
+  address: '742 Evergreen Terrace, Seattle, WA 98101',
+  preferred_language: 'English',
+  email_verified: true,
+  emergency_contact: 'Sarah Johnson',
+  emergency_contact_phone: '+1 (555) 890-1234',
+  caregiver_access_code: 'MB-CARE-9281',
+  created_at: '2026-01-15T08:00:00Z',
+  caregivers: [
+    {
+      id: 'cg_inv_001',
+      patient_id: 'usr_demo_001',
+      patient_name: 'Alex Johnson',
+      caregiver_email: 'sarah.j@example.com',
+      permissions: {
+        view_medication: true,
+        view_adherence: true,
+        view_inventory: true,
+        view_device: true,
+        edit_medication: false,
+        edit_inventory: false,
+      },
+      status: 'accepted',
+      invited_at: '2026-02-01T10:00:00Z',
+      accepted_at: '2026-02-01T11:15:00Z',
+    },
+  ],
+  accessibility: {
+    preset: 'standard',
+    largeText: false,
+    highContrast: false,
+    readAloud: false,
+    vibrationAlerts: true,
+    reduceMotion: false,
+    keyboardNavHighlights: true,
+    speechRate: 1.0,
+  },
+};
+
+export const DEMO_CAREGIVER_USER: UserProfile = {
+  id: 'usr_caregiver_001',
+  role: 'caregiver',
+  name: 'Sarah Johnson (Caregiver)',
+  email: 'sarah.j@example.com',
+  phone: '+1 (555) 890-1234',
+  date_of_birth: '1990-03-22',
+  address: '742 Evergreen Terrace, Seattle, WA 98101',
+  preferred_language: 'English',
+  email_verified: true,
+  emergency_contact: 'Alex Johnson',
+  emergency_contact_phone: '+1 (555) 234-8901',
+  created_at: '2026-02-01T10:00:00Z',
+  accessibility: {
+    preset: 'standard',
+    largeText: false,
+    highContrast: false,
+    readAloud: false,
+    vibrationAlerts: true,
+    reduceMotion: false,
+    keyboardNavHighlights: false,
+    speechRate: 1.0,
+  },
+};
+
+export const DEMO_ADMIN_USER: UserProfile = {
+  id: 'usr_admin_001',
+  role: 'admin',
+  name: 'Hospital System Administrator',
+  email: 'admin@medibox.io',
+  phone: '+1 (800) 555-0199',
+  date_of_birth: '1985-11-05',
+  address: 'Metro Health IT Operations, Seattle, WA',
+  preferred_language: 'English',
+  email_verified: true,
+  emergency_contact: 'IT Incident Desk',
+  emergency_contact_phone: '+1 (800) 555-0190',
+  created_at: '2025-12-01T00:00:00Z',
+  accessibility: {
+    preset: 'standard',
+    largeText: false,
+    highContrast: false,
+    readAloud: false,
+    vibrationAlerts: false,
+    reduceMotion: false,
+    keyboardNavHighlights: false,
+    speechRate: 1.0,
+  },
+};
+
+export const DEMO_DOCTOR: Doctor = {
+  id: 'doc_001',
+  user_id: 'usr_demo_001',
+  name: 'Dr. Rahul Sharma',
+  specialty: 'Cardiologist & Internal Medicine',
+  phone: '+1 (555) 432-8765',
+  email: 'dr.sharma@metrohealth.org',
+  hospital: 'City Hospital & Heart Institute',
+  hospital_phone: '+1 (555) 998-1122',
+  address: 'Suite 402, 100 Medical Center Way, Seattle, WA',
+  notes: 'Check blood pressure weekly. Atorvastatin taken at night. Next review in 3 months with complete lipid profile.',
+};
+
+export const DEMO_EMERGENCY: EmergencyContact = {
+  id: 'emg_001',
+  user_id: 'usr_demo_001',
+  name: 'Sarah Johnson',
+  relationship: 'Spouse',
+  phone: '+1 (555) 890-1234',
+  secondary_phone: '+1 (555) 765-4321',
+  notes: 'Has spare house key, medical proxy authorization, and MediBox caregiver app access.',
+};
+
+export const DEMO_MEDICINES: Medicine[] = [
+  {
+    id: 'med_001',
+    user_id: 'usr_demo_001',
+    name: 'Paracetamol',
+    brand: 'Tylenol Extra',
+    generic_name: 'Acetaminophen',
+    type: 'tablet',
+    strength: '500 mg',
+    dose: '1 tablet',
+    unit: 'tablets',
+    frequency: '2 times/day',
+    times: ['08:00', '20:00'],
+    start_date: '2026-09-15',
+    end_date: '2026-10-31',
+    instructions: 'After food',
+    initial_stock: 30,
+    current_stock: 12,
+    low_stock_threshold: 6,
+    daily_usage: 2,
+    compartment: 1,
+    notes: 'For mild post-operative inflammation and headache.',
+  },
+  {
+    id: 'med_002',
+    user_id: 'usr_demo_001',
+    name: 'Atorvastatin',
+    brand: 'Lipitor',
+    generic_name: 'Atorvastatin Calcium',
+    type: 'tablet',
+    strength: '20 mg',
+    dose: '1 tablet',
+    unit: 'tablets',
+    frequency: 'Once daily',
+    times: ['21:00'],
+    start_date: '2026-08-01',
+    end_date: '2027-08-01',
+    instructions: 'Before bedtime',
+    initial_stock: 30,
+    current_stock: 4, // RUNNING LOW (threshold 7)
+    low_stock_threshold: 7,
+    daily_usage: 1,
+    compartment: 2,
+    notes: 'Prescribed by Dr. Rahul Sharma for cholesterol management.',
+  },
+  {
+    id: 'med_003',
+    user_id: 'usr_demo_001',
+    name: 'Metformin',
+    brand: 'Glucophage XR',
+    generic_name: 'Metformin Hydrochloride',
+    type: 'tablet',
+    strength: '850 mg',
+    dose: '1 tablet',
+    unit: 'tablets',
+    frequency: '2 times/day',
+    times: ['08:30', '19:30'],
+    start_date: '2026-07-10',
+    end_date: '2027-07-10',
+    instructions: 'With food',
+    initial_stock: 60,
+    current_stock: 38,
+    low_stock_threshold: 12,
+    daily_usage: 2,
+    compartment: 3,
+    notes: 'Extended release tablet. Do not crush.',
+  },
+  {
+    id: 'med_004',
+    user_id: 'usr_demo_001',
+    name: 'Lisinopril',
+    brand: 'Zestril',
+    generic_name: 'Lisinopril',
+    type: 'tablet',
+    strength: '10 mg',
+    dose: '1 tablet',
+    unit: 'tablets',
+    frequency: 'Once daily',
+    times: ['09:00'],
+    start_date: '2026-09-01',
+    end_date: '2027-09-01',
+    instructions: 'Empty stomach',
+    initial_stock: 30,
+    current_stock: 21,
+    low_stock_threshold: 6,
+    daily_usage: 1,
+    compartment: 4,
+    notes: 'ACE inhibitor for hypertension.',
+  },
+];
+
+export const DEMO_SUPPLEMENTS: Supplement[] = [
+  {
+    id: 'sup_001',
+    user_id: 'usr_demo_001',
+    name: 'Vitamin D3',
+    dosage: '2000 IU',
+    unit: 'capsule',
+    frequency: 'Once daily',
+    schedule_time: '09:00',
+    quantity: 45,
+    low_stock_threshold: 15,
+    start_date: '2026-09-01',
+    end_date: '2027-03-01',
+    reminder_enabled: true,
+    notes: 'Take with morning breakfast containing dietary fat.',
+  },
+  {
+    id: 'sup_002',
+    user_id: 'usr_demo_001',
+    name: 'Omega-3 Fish Oil',
+    dosage: '1000 mg (EPA/DHA)',
+    unit: 'softgel',
+    frequency: 'Once daily',
+    schedule_time: '13:00',
+    quantity: 58,
+    low_stock_threshold: 10,
+    start_date: '2026-08-15',
+    end_date: '2027-02-15',
+    reminder_enabled: true,
+    notes: 'Cardiovascular and joint support.',
+  },
+  {
+    id: 'sup_003',
+    user_id: 'usr_demo_001',
+    name: 'Magnesium Glycinate',
+    dosage: '200 mg',
+    unit: 'tablet',
+    frequency: 'Once daily',
+    schedule_time: '21:30',
+    quantity: 14,
+    low_stock_threshold: 8,
+    start_date: '2026-09-10',
+    end_date: '2027-03-10',
+    reminder_enabled: true,
+    notes: 'Supports restful sleep and muscle relaxation.',
+  },
+];
+
+export const DEMO_DEVICE: MediBoxDevice = {
+  id: 'dev_001',
+  user_id: 'usr_demo_001',
+  device_name: 'Smart MediBox Pro',
+  device_id: 'MEDIBOX-001',
+  device_secret: 'mb_sec_9938a1b02',
+  connection_type: 'wifi',
+  battery: 84,
+  status: 'connected',
+  last_seen: new Date().toISOString(),
+  firmware_version: 'v2.4.1-esp32-freertos',
+  temp_c: 23.6,
+  compartments_count: 6,
+  wifi_ssid: 'HealthLab_Secure_IoT',
+  wifi_signal_dbm: -52,
+  ble_mac: '7C:9E:BD:41:2B:9F',
+};
+
+// Generate realistic medication logs for today and the past 6 days
+export function generateInitialLogs(): MedicationLog[] {
+  const today = new Date();
+  const logs: MedicationLog[] = [];
+
+  // Generate logs for past 5 days
+  for (let i = 5; i >= 1; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().split('T')[0];
+
+    logs.push({
+      id: `log_${dateStr}_0800`,
+      medicine_id: 'med_001',
+      medicine_name: 'Paracetamol',
+      strength: '500 mg',
+      dose: '1 tablet',
+      scheduled_time: `${dateStr} 08:00`,
+      taken_time: `${dateStr} 08:04`,
+      status: 'taken',
+      compartment: 1,
+      device_id: 'MEDIBOX-001',
+      connection_type: 'wifi',
+    });
+
+    logs.push({
+      id: `log_${dateStr}_0830`,
+      medicine_id: 'med_003',
+      medicine_name: 'Metformin',
+      strength: '850 mg',
+      dose: '1 tablet',
+      scheduled_time: `${dateStr} 08:30`,
+      taken_time: `${dateStr} 08:33`,
+      status: 'taken',
+      compartment: 3,
+      device_id: 'MEDIBOX-001',
+      connection_type: 'wifi',
+    });
+
+    logs.push({
+      id: `log_${dateStr}_0900`,
+      medicine_id: 'med_004',
+      medicine_name: 'Lisinopril',
+      strength: '10 mg',
+      dose: '1 tablet',
+      scheduled_time: `${dateStr} 09:00`,
+      taken_time: `${dateStr} 09:12`,
+      status: 'taken',
+      compartment: 4,
+      device_id: 'MEDIBOX-001',
+      connection_type: 'ble',
+    });
+
+    logs.push({
+      id: `log_${dateStr}_1930`,
+      medicine_id: 'med_003',
+      medicine_name: 'Metformin',
+      strength: '850 mg',
+      dose: '1 tablet',
+      scheduled_time: `${dateStr} 19:30`,
+      taken_time: i === 2 ? undefined : `${dateStr} 19:38`,
+      status: i === 2 ? 'missed' : 'taken',
+      compartment: 3,
+      device_id: 'MEDIBOX-001',
+      connection_type: 'wifi',
+    });
+
+    logs.push({
+      id: `log_${dateStr}_2000`,
+      medicine_id: 'med_001',
+      medicine_name: 'Paracetamol',
+      strength: '500 mg',
+      dose: '1 tablet',
+      scheduled_time: `${dateStr} 20:00`,
+      taken_time: `${dateStr} 20:02`,
+      status: 'taken',
+      compartment: 1,
+      device_id: 'MEDIBOX-001',
+      connection_type: 'wifi',
+    });
+
+    logs.push({
+      id: `log_${dateStr}_2100`,
+      medicine_id: 'med_002',
+      medicine_name: 'Atorvastatin',
+      strength: '20 mg',
+      dose: '1 tablet',
+      scheduled_time: `${dateStr} 21:00`,
+      taken_time: `${dateStr} 21:05`,
+      status: 'taken',
+      compartment: 2,
+      device_id: 'MEDIBOX-001',
+      connection_type: 'wifi',
+    });
+  }
+
+  // Today's logs
+  const todayStr = today.toISOString().split('T')[0];
+  logs.push({
+    id: `log_${todayStr}_0800`,
+    medicine_id: 'med_001',
+    medicine_name: 'Paracetamol',
+    strength: '500 mg',
+    dose: '1 tablet',
+    scheduled_time: `${todayStr} 08:00`,
+    taken_time: `${todayStr} 08:03`,
+    status: 'taken',
+    compartment: 1,
+    device_id: 'MEDIBOX-001',
+    connection_type: 'wifi',
+  });
+
+  logs.push({
+    id: `log_${todayStr}_0830`,
+    medicine_id: 'med_003',
+    medicine_name: 'Metformin',
+    strength: '850 mg',
+    dose: '1 tablet',
+    scheduled_time: `${todayStr} 08:30`,
+    taken_time: `${todayStr} 08:29`,
+    status: 'taken',
+    compartment: 3,
+    device_id: 'MEDIBOX-001',
+    connection_type: 'ble',
+  });
+
+  logs.push({
+    id: `log_${todayStr}_0900`,
+    medicine_id: 'med_004',
+    medicine_name: 'Lisinopril',
+    strength: '10 mg',
+    dose: '1 tablet',
+    scheduled_time: `${todayStr} 09:00`,
+    taken_time: `${todayStr} 09:06`,
+    status: 'taken',
+    compartment: 4,
+    device_id: 'MEDIBOX-001',
+    connection_type: 'wifi',
+  });
+
+  // Scheduled for later today (pending)
+  logs.push({
+    id: `log_${todayStr}_1930`,
+    medicine_id: 'med_003',
+    medicine_name: 'Metformin',
+    strength: '850 mg',
+    dose: '1 tablet',
+    scheduled_time: `${todayStr} 19:30`,
+    status: 'pending',
+    compartment: 3,
+    device_id: 'MEDIBOX-001',
+    connection_type: 'wifi',
+  });
+
+  logs.push({
+    id: `log_${todayStr}_2000`,
+    medicine_id: 'med_001',
+    medicine_name: 'Paracetamol',
+    strength: '500 mg',
+    dose: '1 tablet',
+    scheduled_time: `${todayStr} 20:00`,
+    status: 'pending',
+    compartment: 1,
+    device_id: 'MEDIBOX-001',
+    connection_type: 'wifi',
+  });
+
+  logs.push({
+    id: `log_${todayStr}_2100`,
+    medicine_id: 'med_002',
+    medicine_name: 'Atorvastatin',
+    strength: '20 mg',
+    dose: '1 tablet',
+    scheduled_time: `${todayStr} 21:00`,
+    status: 'pending',
+    compartment: 2,
+    device_id: 'MEDIBOX-001',
+    connection_type: 'wifi',
+  });
+
+  return logs;
+}
+
+export const DEMO_STOCK_TRANSACTIONS: StockTransaction[] = [
+  {
+    id: 'tx_001',
+    medicine_id: 'med_001',
+    medicine_name: 'Paracetamol',
+    previous_quantity: 10,
+    change_quantity: 20,
+    new_quantity: 30,
+    transaction_type: 'MANUAL_RESTOCK',
+    timestamp: '2026-09-20 14:15:00',
+    notes: 'Prescription refill from Metro Pharmacy',
+  },
+  {
+    id: 'tx_002',
+    medicine_id: 'med_003',
+    medicine_name: 'Metformin',
+    previous_quantity: 20,
+    change_quantity: 40,
+    new_quantity: 60,
+    transaction_type: 'MANUAL_RESTOCK',
+    timestamp: '2026-09-25 11:00:00',
+    notes: 'Monthly 60-count refill',
+  },
+  {
+    id: 'tx_003',
+    medicine_id: 'med_002',
+    medicine_name: 'Atorvastatin',
+    previous_quantity: 5,
+    change_quantity: -1,
+    new_quantity: 4,
+    transaction_type: 'DEVICE_TAKEN',
+    timestamp: '2026-09-30 21:05:12',
+    notes: 'Dispensed via MediBox Servo #2 (IR Drop Verified)',
+  },
+];
+
+export const DEMO_DEVICE_EVENTS: DeviceEvent[] = [
+  {
+    id: 'evt_001',
+    device_id: 'MEDIBOX-001',
+    connection_type: 'wifi',
+    event_type: 'MEDICINE_TAKEN',
+    compartment: 1,
+    medicine_id: 'med_001',
+    medicine_name: 'Paracetamol',
+    timestamp: 'Today, 08:03:14',
+    payload: { sensor: 'IR_PROXIMITY_DROP', servo_steps: 180, dispense_ms: 412 },
+  },
+  {
+    id: 'evt_002',
+    device_id: 'MEDIBOX-001',
+    connection_type: 'ble',
+    event_type: 'MEDICINE_TAKEN',
+    compartment: 3,
+    medicine_id: 'med_003',
+    medicine_name: 'Metformin',
+    timestamp: 'Today, 08:29:45',
+    payload: { ble_rssi: -64, gateway: 'Phone_BLE_Bridge' },
+  },
+  {
+    id: 'evt_003',
+    device_id: 'MEDIBOX-001',
+    connection_type: 'wifi',
+    event_type: 'DEVICE_STATUS',
+    compartment: null,
+    timestamp: 'Today, 09:15:00',
+    payload: { battery: 84, wifi_rssi: -52, rtc_synced: true, internal_temp_c: 23.6 },
+  },
+];
+
+export const DEMO_NOTIFICATIONS: NotificationItem[] = [
+  {
+    id: 'notif_001',
+    title: 'Low Stock Alert: Atorvastatin',
+    message: 'Only 4 tablets remaining in Compartment 2 (threshold: 7). Refill needed soon.',
+    type: 'warning',
+    timestamp: '1 hour ago',
+    read: false,
+    medicine_id: 'med_002',
+    action_label: 'Restock',
+  },
+  {
+    id: 'notif_002',
+    title: 'MediBox Synced Successfully',
+    message: 'Hardware schedules updated over Wi-Fi. 6 compartments active.',
+    type: 'device',
+    timestamp: 'Today, 08:00 AM',
+    read: true,
+  },
+];

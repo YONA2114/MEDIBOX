@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with personal and accessibility preferences",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "date_of_birth": { "type": "string" },
+        "address": { "type": "string" },
+        "preferred_language": { "type": "string" },
+        "emergency_contact": { "type": "string" },
+        "emergency_contact_phone": { "type": "string" },
+        "caregiver_access_code": { "type": "string" },
+        "accessibility": { "type": "object" },
+        "photo_url": { "type": "string" },
+        "patient_name": { "type": "string" }
+      },
+      "required": ["id", "name", "email"]
+    },
+    "Medicine": {
+      "title": "Medicine",
+      "description": "Prescribed medicine details, dosing, and compartment assignment",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "user_id": { "type": "string" },
+        "name": { "type": "string" },
+        "brand": { "type": "string" },
+        "generic_name": { "type": "string" },
+        "type": { "type": "string" },
+        "strength": { "type": "string" },
+        "dose": { "type": "string" },
+        "unit": { "type": "string" },
+        "frequency": { "type": "string" },
+        "times": { "type": "array" },
+        "instructions": { "type": "string" },
+        "initial_stock": { "type": "number" },
+        "current_stock": { "type": "number" },
+        "low_stock_threshold": { "type": "number" },
+        "daily_usage": { "type": "number" },
+        "compartment": { "type": "number" }
+      },
+      "required": ["id", "user_id", "name", "dose", "current_stock"]
+    },
+    "Supplement": {
+      "title": "Supplement",
+      "description": "Daily vitamin or nutritional supplement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "user_id": { "type": "string" },
+        "name": { "type": "string" },
+        "dosage": { "type": "string" },
+        "unit": { "type": "string" },
+        "frequency": { "type": "string" },
+        "schedule_time": { "type": "string" },
+        "quantity": { "type": "number" },
+        "low_stock_threshold": { "type": "number" },
+        "reminder_enabled": { "type": "boolean" }
+      },
+      "required": ["id", "user_id", "name", "quantity"]
+    },
+    "MedicationLog": {
+      "title": "MedicationLog",
+      "description": "Sensor-verified dosage event record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "medicine_id": { "type": "string" },
+        "medicine_name": { "type": "string" },
+        "strength": { "type": "string" },
+        "dose": { "type": "string" },
+        "scheduled_time": { "type": "string" },
+        "taken_time": { "type": "string" },
+        "status": { "type": "string", "enum": ["taken", "missed", "skipped", "pending"] },
+        "compartment": { "type": "number" },
+        "device_id": { "type": "string" },
+        "connection_type": { "type": "string", "enum": ["wifi", "ble", "manual", "simulated"] }
+      },
+      "required": ["id", "medicine_id", "scheduled_time", "status"]
+    },
+    "StockTransaction": {
+      "title": "StockTransaction",
+      "description": "Audit log entry of stock addition or deduction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "medicine_id": { "type": "string" },
+        "medicine_name": { "type": "string" },
+        "previous_quantity": { "type": "number" },
+        "change_quantity": { "type": "number" },
+        "new_quantity": { "type": "number" },
+        "transaction_type": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "medicine_id", "previous_quantity", "change_quantity", "new_quantity"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Healthcare provider contact and clinic details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "user_id": { "type": "string" },
+        "name": { "type": "string" },
+        "specialty": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "hospital": { "type": "string" },
+        "address": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "user_id", "name", "phone"]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Emergency contact person and proxy information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "user_id": { "type": "string" },
+        "name": { "type": "string" },
+        "relationship": { "type": "string" },
+        "phone": { "type": "string" },
+        "secondary_phone": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "user_id", "name", "phone"]
+    },
+    "MediBoxDevice": {
+      "title": "MediBoxDevice",
+      "description": "Hardware dispenser telemetry and link",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "user_id": { "type": "string" },
+        "device_name": { "type": "string" },
+        "device_id": { "type": "string" },
+        "connection_type": { "type": "string", "enum": ["wifi", "ble"] },
+        "battery": { "type": "number" },
+        "status": { "type": "string", "enum": ["connected", "offline"] },
+        "last_seen": { "type": "string" },
+        "firmware_version": { "type": "string" },
+        "temp_c": { "type": "number" },
+        "compartments_count": { "type": "number" }
+      },
+      "required": ["id", "user_id", "device_id", "status"]
+    },
+    "CaregiverDelegation": {
+      "title": "CaregiverDelegation",
+      "description": "Patient authorization grant with granular caregiver permissions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "patient_id": { "type": "string" },
+        "caregiver_email": { "type": "string", "format": "email" },
+        "permissions": { "type": "object" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "revoked"] },
+        "invited_at": { "type": "string" }
+      },
+      "required": ["id", "patient_id", "caregiver_email", "status"]
+    },
+    "DeviceEvent": {
+      "title": "DeviceEvent",
+      "description": "Incoming IoT hardware sensor event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "device_id": { "type": "string" },
+        "connection_type": { "type": "string" },
+        "event_type": { "type": "string" },
+        "compartment": { "type": "number" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "device_id", "event_type", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/profiles/{profileId}": {
+      "schema": "User",
+      "description": "User and patient profile document mapped from authentication"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Stores user personal profile and accessibility configuration"
+    },
+    "/users/{userId}/caregivers/{caregiverId}": {
+      "schema": "CaregiverDelegation",
+      "description": "Patient granted caregiver permissions and invitation status"
+    },
+    "/users/{userId}/medicines/{medicineId}": {
+      "schema": "Medicine",
+      "description": "User active medication prescriptions and compartment allocation"
+    },
+    "/users/{userId}/supplements/{supplementId}": {
+      "schema": "Supplement",
+      "description": "User dietary and wellness supplements"
+    },
+    "/users/{userId}/logs/{logId}": {
+      "schema": "MedicationLog",
+      "description": "Historical medication intake and compliance log entries"
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": "StockTransaction",
+      "description": "Inventory stock modifications and refills"
+    },
+    "/users/{userId}/doctors/{doctorId}": {
+      "schema": "Doctor",
+      "description": "Primary healthcare provider records"
+    },
+    "/users/{userId}/emergencyContacts/{contactId}": {
+      "schema": "EmergencyContact",
+      "description": "Emergency contacts"
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": "MediBoxDevice",
+      "description": "Physical ESP32 device states"
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": "DeviceEvent",
+      "description": "IoT device hardware receipts and sensor records"
+    }
+  }
+}

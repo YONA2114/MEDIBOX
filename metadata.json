@@ -1,0 +1,7 @@
+{
+  "name": "MediBox - Healthcare IoT Medication Management",
+  "description": "Intelligent healthcare IoT medication-management platform connecting medicines, supplements, inventory, accessibility, schedules, and ESP32 smart dispensers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
